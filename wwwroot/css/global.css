@@ -1,9 +1,10 @@
 @import url('https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&display=swap');
 
+
 * {
-    box-sizing: border-box;
-    margin: 0;
     padding: 0;
+    margin: 0;
+    box-sizing: border-box;
 }
 
 :root {
@@ -30,7 +31,7 @@ body {
 
 a {
     color: var(--branco);
-    text-decoration: none; /* tira o sublinhado do link */
+    text-decoration: none;
 }
 
 .cabecalho {
@@ -38,6 +39,7 @@ a {
 
     display: flex;
     /* flex-direction: row; */
+    /* por padrão o flex vem na direção row/linha */
 
     /* alinha no sentido do flex */
     justify-content: space-between;
@@ -47,7 +49,7 @@ a {
 
     padding: 0 120px;
 
-    height: 10vh; /* 10% da visualização vertical do dispositivo */
+    height: 10vh; /* 10% da visualização vertical do dispositivo/navegador*/
 }
 
 .navegacao {
@@ -59,23 +61,23 @@ a {
 
 .navegacao a {
     text-transform: uppercase;
-    font-size: 1em; /* equivale a 16px */  
+
+    /* 1rem -> equivale a 16px (padrão da raíz do HTML) */
+    /* em -> pega o tamanho da tipografia do elemento pai */
+    font-size: 1em;
     font-weight: 500;
 }
 
 
-
 /* LAYOUT DAS PÁGINAS PRINCIPAIS */
 
-/* PÁGINA */
-
+/* Página */
 .pagina-listagem {
     display: grid;
     grid-template-columns: auto 1fr;
 }
 
 /* MENU LATERAL */
-
 .menu-lateral {
     background-color: var(--azul-escuro);
 
@@ -100,11 +102,11 @@ a {
 }
 
 .botao-voltar {
-    /* largura e altura do botão */
+    /* Largura e altura do botão */
     width: 40px;
     height: 40px;
 
-    font-size: 22px; /* ajustar o tamanho do ícone */
+    font-size: 22px; /* ajustar tamanho do icone */
 
     border-radius: 50%;
     border: 2px solid var(--cor-destaque);
@@ -117,6 +119,7 @@ a {
 }
 
 /* LOGO */
+
 .logo {
     margin-top: 10%;
     margin-bottom: 30%;
@@ -153,12 +156,13 @@ a {
     border-bottom: 4px solid var(--cor-destaque);
 }
 
+/* ITEM ATIVO */
 .item-menu.ativo {
     padding-bottom: 10px;
     border-bottom: 4px solid var(--cor-destaque);
 }
 
-/* BOTÃO SAIR */
+/* BOTAO SAIR */
 
 .botao-sair {
     display: flex;
@@ -171,16 +175,30 @@ a {
     font-weight: 700;
     text-transform: uppercase;
 
-    margin-top: auto;
+    /* margin-top: auto; */
+
+    border: none;
+    background: transparent;
+    color: var(--branco);
+    cursor: pointer;
 }
 
-.botao-sair i {
+.form-botao-sair {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: auto;
+
+}
+
+.botao-sair i{
     font-size: 30px;
 }
 
-.botao-sair:hover {
+.botao-sair:hover{
     color: var(--cor-destaque);
 }
+
 
 /* CONTEÚDO */
 
@@ -200,10 +218,9 @@ a {
     background-position: right bottom;
 
     height: 100vh;
-
 }
 
-/* CABEÇALHO MAIN */
+/* CABECALHO MAIN */
 
 .cabecalho-pagina h1 {
     font-size: 2em;
@@ -230,7 +247,7 @@ a {
 
     height: auto;
 
-    box-shadow: 
+    box-shadow:
         inset 0 20px 50px rgba(255, 255, 255, 0.5), /* inset -> sombra interna */
         0 4px 4px rgba(0, 0, 0, 0.25); /* sombra externa */
 
@@ -239,25 +256,251 @@ a {
 }
 
 
-/* MENSAGENS DE VALIDAÇÃO */
+/* Botão de filtros nas telas de listagem (Filtro suspenso) */
+/* BOTÃO FILTROS */
 
-.mensagem-erro {
-    color: #C62828;
-    font-size: 0.85em;
-    font-weight: 500;
+.area-filtro {
+    position: relative;
+    width: 15%;
 }
 
-.mensagem-erro ul {
-    list-style: none;
+
+.botao-filtro {
+    height: 50px;
+    width: 100%;
+
+    padding: 0 20px;
+
+    border: 1px solid var(--cor-bordas);
+    border-radius: 10px;
+
+    background-color: var(--branco);
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    gap: 20px;
+
+
+    color: var(--textos-paginas);
+
+    font-family: inherit;
+    font-size: 1em;
+    font-weight: 600;
+
+    cursor: pointer;
+
+    transition: 0.2s;
 }
 
-.field-validation-valid,
-.validation-summary-valid {
+
+.botao-filtro i {
+    font-size: 20px;
+    color: var(--textos-paginas);
+}
+
+
+.botao-filtro:hover {
+    transform: translateY(-2px);
+
+    box-shadow: 0 5px 12px rgba(0, 0, 0, 0.12);
+}
+
+
+/* CAIXA DE FILTROS */
+
+.caixa-filtros {
+    position: absolute;
+
+    top: calc(100% + 10px);
+    right: 0;
+
+    width: 400px;
+
+    padding: 20px;
+
     display: none;
+    flex-direction: column;
+
+    gap: 15px;
+
+    border-radius: 10px;
+
+    background-color: var(--branco);
+
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.15);
+
+    z-index: 10;
 }
 
-.input-validation-error {
-    outline: 1px solid #C62828 !important;
+
+/* MOSTRA A CAIXA */
+
+.caixa-filtros.aberto {
+    display: flex;
+}
+
+
+/* 
+   CABEÇALHO DOS FILTROS  */
+
+.cabecalho-filtros {
+    display: flex;
+
+    justify-content: space-between;
+    align-items: center;
+}
+
+
+.cabecalho-filtros h2 {
+    font-size: 1.1em;
+
+    color: var(--texto);
+}
+
+
+.fechar-filtros {
+    border: none;
+
+    background-color: transparent;
+
+    color: var(--texto);
+
+    font-size: 20px;
+
+    cursor: pointer;
+}
+
+
+/* TEXTO DOS FILTROS  */
+
+.texto-filtros {
+    font-size: 0.9em;
+    line-height: 1.4;
+
+    color: var(--textos-paginas);
+}
+
+
+/*  CAMPOS DOS FILTROS  */
+
+.campos-filtros {
+    display: flex;
+    flex-direction: column;
+
+    gap: 20px;
+
+    margin-top: 15px;
+}
+
+
+.campo-filtro {
+    display: flex;
+    flex-direction: column;
+
+    gap: 8px;
+}
+
+
+.campo-filtro label {
+    font-size: 1em;
+    font-weight: 700;
+
+    color: var(--texto);
+}
+
+
+/* SELECT */
+
+.campo-filtro select {
+    width: 100%;
+    height: 50px;
+
+    padding: 0 15px;
+
+    border: 1px solid var(--cor-bordas);
+    border-radius: 10px;
+
+    background-color: var(--branco);
+
+    font-family: inherit;
+    font-size: 0.9em;
+
+    color: var(--textos-paginas);
+
+    outline: none;
+
+    cursor: pointer;
+}
+
+
+.campo-filtro select:focus {
+    border-color: var(--cor-destaque);
+}
+
+
+/* BOTÕES DOS FILTROS */
+
+.acoes-filtros {
+    display: flex;
+
+    gap: 5px;
+
+    margin-top: 20px;
+}
+
+
+.botao-limpar,
+.botao-aplicar {
+    flex: 1;
+
+    height: 40px;
+
+    border-radius: 10px;
+
+    font-family: inherit;
+    font-size: 0.9em;
+    font-weight: 600;
+
+    text-transform: uppercase;
+
+    cursor: pointer;
+
+    transition: 0.2s;
+}
+
+
+/* LIMPAR */
+
+.botao-limpar {
+    border: 1px solid var(--cor-destaque);
+
+    background-color: var(--branco);
+
+    color: var(--cor-destaque);
+
+}
+
+
+.botao-limpar:hover {
+    background-color: var(--fundos);
+}
+
+
+/* APLICAR */
+
+.botao-aplicar {
+    border: 1px solid var(--cor-destaque);
+
+    background-color: var(--cor-destaque);
+
+    color: var(--branco);
+}
+
+
+.botao-aplicar:hover {
+    opacity: 0.8;
 }
 
 
@@ -267,4 +510,12 @@ a {
         font-size: 14px;
     }
 
+}
+
+.mensagem-sucesso {
+    color: #2FD6CB;
+}
+
+.mensagem-erro {
+    color: tomato;
 }

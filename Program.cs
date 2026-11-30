@@ -1,8 +1,13 @@
+using DotNetEnv;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Projeto_Bibliotec_MVC.Data;
 using Projeto_Bibliotec_MVC.Models;
+
+// Carrega as variáveis de ambiente do arquivo .env
+// A ordem é importante -> Precisamos carregar as varaveis de ambiente (env) antes de inicializar as configurações da aplicação.
+Env.Load();
 
 var builder = WebApplication.CreateBuilder(args);
 

@@ -1,0 +1,134 @@
+@model CadastrarUsuarioViewModel
+
+@{
+    ViewData["Title"] = "Cadastrar Usuário";
+    ViewData["BodyClass"] = "pagina-listagem";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/formulario-usuario.css">
+}
+
+<partial name="_MenuLateral" />
+
+<main class="conteudo-listagem">
+
+    <section class="cabecalho-pagina">
+        <h1>Cadastrar usuário</h1>
+        <p>Preencha as informações para cadastrar um novo usuário</p>
+    </section>
+
+    <section class="card-listagem">
+
+        <form class="formulario-usuario">
+
+            <!-- FOTO -->
+            <div class="area-foto">
+
+                <label for="foto" class="campo-foto" id="campo-foto">
+
+                    <i class="fa-solid fa-pencil"></i>
+                    <p>Adicionar foto</p>
+                    <span>Clique para selecionar uma imagem</span>
+
+                </label>
+
+                <input type="file" id="foto" accept=".jpg,.jpeg,.png,.webp">
+
+            </div>
+
+            <!-- NOME -->
+            <div class="campo-formulario campo-nome">
+
+                <label for="Nome">Nome completo</label>
+                <input type="text" id="Nome" placeholder="Ex.: João da Silva">
+
+            </div>
+
+            <!-- E-MAIL -->
+            <div class="campo-formulario">
+
+                <label for="Email">E-mail</label>
+                <input type="email" id="Email" placeholder="Ex.: joao.silva@email.com">
+
+            </div>
+
+            <!-- SENHA -->
+            <div class="campo-formulario">
+
+                <label for="Senha">Senha</label>
+                <input type="password" id="Senha" placeholder="Informe a senha">
+
+            </div>
+
+            <!-- TIPO DE USUÁRIO -->
+            <div class="campo-formulario">
+
+                <label for="tipo-usuario">Tipo de usuário</label>
+
+                <select id="tipo-usuario">
+                    <option value="">Selecione o tipo de usuário</option>
+                    <option value="Aluno">Aluno</option>
+                    <option value="Administrador">Administrador</option>
+                </select>
+
+            </div>
+
+            <!-- CELULAR -->
+            <div class="campo-formulario campo-aluno">
+
+                <label for="Celular">Celular</label>
+                <input type="tel" id="Celular" placeholder="Ex.: (11) 99999-9999">
+
+            </div>
+
+            <!-- DATA DE NASCIMENTO -->
+            <div class="campo-formulario campo-aluno">
+
+                <label for="DataNascimento">Data de nascimento</label>
+                <input type="date" id="DataNascimento">
+
+            </div>
+
+            <!-- MATRÍCULA -->
+            <div class="campo-formulario campo-aluno">
+
+                <label for="Matricula">Matrícula</label>
+                <input type="text" id="Matricula" placeholder="Informe a matrícula">
+
+            </div>
+
+            <!-- CURSO -->
+            <div class="campo-formulario campo-aluno">
+
+                <label for="IdCurso">Curso</label>
+
+                <select id="IdCurso">
+                    <option value="">Selecione um curso</option>
+                </select>
+
+            </div>
+
+            <!-- NIF -->
+            <div class="campo-formulario campo-administrador">
+
+                <label for="NIF">NIF</label>
+                <input type="text" id="NIF" placeholder="Informe o NIF">
+
+            </div>
+
+            <!-- BOTÃO -->
+            <div class="area-botao">
+                <button type="button" class="botao-cadastrar">Cadastrar</button>
+            </div>
+
+        </form>
+
+    </section>
+
+</main>
+
+@section Scripts {
+    <script src="~/js/cadastro-usuario.js"></script>
+    <script src="~/js/exibicao-foto-usuario.js"></script>
+}

@@ -1,2 +1,16 @@
-/bin
-/obj
+# Ignora o arquivo de variáveis de ambiente
+.env
+
+# Ignora as variações dos arquios de ambiente
+.env.*
+
+# Permite o versionamento do arquivo de exemplo.
+!.env.example
+
+# Arquivos gerados durante a compilição
+bin/
+obj/
+
+# Configurações locais do Visual Studio e VS Code
+.vs/
+.vscode/

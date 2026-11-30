@@ -1,5 +1,6 @@
 ﻿<!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -7,13 +8,18 @@
 
     <link rel="stylesheet" href="~/css/global.css">
 
+    <link rel="shortcut icon" href="~/imgs/Icone - Bibliotec.png" type="image/png">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+
     @* Permite adicionar conteúdos especifios de cada View ao layout *@
     @await RenderSectionAsync("Styles", required: false)
 </head>
-<body>
 
-    @RenderBody() 
+<body class="@ViewData["BodyClass"]">
+
+    @RenderBody()
 
     @await RenderSectionAsync("Scripts", required: false)
 </body>
+
 </html>
