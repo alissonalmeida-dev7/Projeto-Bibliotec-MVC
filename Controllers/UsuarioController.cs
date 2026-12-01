@@ -14,7 +14,7 @@ public class UsuarioController : Controller
 {
     private readonly AppDbContext _context; 
 
-    // Permite acessar as informações do ambiente da aplicação, como o caminho da pasta wwwroot
+    //* Permite acessar as informações do ambiente da aplicação, como o caminho da pasta wwwroot
     private readonly IWebHostEnvironment _environment;
     private readonly IPasswordHasher<Usuario> _passwordHasher;
 
@@ -27,8 +27,8 @@ public class UsuarioController : Controller
         _passwordHasher = passwordHasher;
     }
 
-    // Carrega os cursos cadastrados no banco de dados
-    // ViewBag -> utiliza tipagem dinâmica, permitindo criar e acessar as propiedades sem precisar realizar uma conversão explicita de tipo.
+    //* Carrega os cursos cadastrados no banco de dados
+    // *ViewBag -> utiliza tipagem dinâmica, permitindo criar e acessar as propiedades sem precisar realizar uma conversão explicita de tipo.
     private async Task CarregarCursos()
     {
         ViewBag.Cursos = await _context.Curso
@@ -39,18 +39,19 @@ public class UsuarioController : Controller
     [HttpGet]
     public async Task<IActionResult> Cadastrar()
     {
-        // carrega os cursos cadastrados
+        // *Carrega os cursos cadastrados
         await CarregarCursos();
         
-        // retorna a view com uma viewmodel vazia
-        // por boas práticas, é legal retornar a view model para garantir que o model seja inicializado
-        // instanciando o objeto CadastrarUsuarioViewModel
+        // *Retorna a view com uma viewmodel vazia
+        // *Por boas práticas, é legal retornar a view model para garantir que o model seja inicializado
+        // *Instanciando o objeto CadastrarUsuarioViewModel
         return View(new CadastrarUsuarioViewModel());
     }
 
     [HttpPost]
     public async Task<IActionResult> Cadastrar(CadastrarUsuarioViewModel model)
     {
+        //! SE DER ERRADO
         if(model.TipoUsuario != "Aluno" && model.TipoUsuario != "Administrador")
         {
             ModelState.AddModelError("TipoUsuario", "Tipo de usuário invalido.");
@@ -63,10 +64,10 @@ public class UsuarioController : Controller
             ModelState.AddModelError("Email", "Este e-mail já está cadastrado.");
         }
 
-        // valida campos específicos de aluno
+        //* Valida campos específicos de aluno
         if(model.TipoUsuario == "Aluno")
         {
-            // valida se o campo está vazio ou se possui espaços em brancos
+            //* Valida se o campo está vazio ou se possui espaços em brancos
             if(string.IsNullOrWhiteSpace(model.Matricula))
             {
                 ModelState.AddModelError("Matricula", "Informe a matricula.");
@@ -99,5 +100,136 @@ public class UsuarioController : Controller
                 ModelState.AddModelError("IdCurso", "Selecione um curso válido.");
             }
         }
+
+        //* Valida os campos especificos do Administrador
+        if(model.TipoUsuario == "Administrador")
+        {
+            if(string.IsNullOrWhiteSpace(model.NIF))
+            {
+                ModelState.AddModelError("NIF", "Informe o NIF");
+            }
+
+            else
+            {
+                bool nifExiste = await _context.Administrador.AnyAsync(a => a.NIF == model.NIF);
+
+                if(nifExiste)
+                {
+                    ModelState.AddModelError("NIF", "Este NIF já está cadastrado.");
+                }
+            }
+        }
+
+        //* Verifica a extenção da imagem
+        if(model.Foto != null)
+        {
+            //* obtém a extemsão do arquivo e converte para letras minusculas
+            var extensao = Path.GetExtension(model.Foto.FileName).ToLower();
+
+            string[] extensoesPermitidas = {".jpg", ".jpeg", ".png", ".webp"};  
+
+            //* Verifica se a entesão do arquivo está entre as permitidas
+            //* Contains(extensao) -> verifica se determinado valor está  dentro do array e vai 
+            if(!extensoesPermitidas.Contains(extensao))
+            {
+                ModelState.AddModelError("Foto", "Formato de imagem inválido.");
+            }
+        }
+
+        //* Verifica se existem erros de validação
+        if(!ModelState.IsValid)
+        {
+            //* Temos que carregar os cursos novamente, pois o viewbag não mantém os dados entre as requisições
+            //* Para preencehr o select novamente, precisamos chamar CarregarCursos()
+            await CarregarCursos();
+            return View(model);
+        }
+
+        //! SE DER CERTO
+        Usuario usuario = new Usuario
+        {
+            Nome = model.Nome,
+            Email = model.Email,
+            DataCadastro = DateTime.Now,
+            Excluido = false
+        };
+
+        //* Gera o hash da senha
+        usuario.Senha = _passwordHasher.HashPassword(usuario, model.Senha);
+
+        if(model.Foto != null)
+        {
+            //* Define a pasta onde as fotos serão armazenadas.
+            //* _enviroment.WebRootPath: Retorna o caminho físico da pasta wwwroot.
+            //* Path.Combine(): Combina as partes do caminho, utilizando separadores do sistema operacional.
+            //* "imgs", "usuarios": São as subpastas onde as imagens serão armazenadas.
+            //* wwwroot/imgs/usuarios
+            var pasta = Path.Combine(_environment.WebRootPath, "imgs", "usuarios");
+
+            //* Cria a pasta caso ela não exista.
+            Directory.CreateDirectory(pasta);
+
+            //* Obtém a extensão da imagem (que já validamos antes).
+            var extensao = Path.GetExtension(model.Foto.FileName).ToLower();
+
+            //* "ex: 123456.png"
+            var nomeArquivo = Guid.NewGuid().ToString() + extensao;
+
+            //* Monta o caminho completo do arquivo
+            //* wwwroot/imgs/usuarios/123456.png
+            var caminho = Path.Combine(pasta, nomeArquivo);
+
+            //* Salva a imagem
+            //* FileStream(): Classe utilizada para realizar operações de leitura e escrita em arquivos.
+            //* FileMode.Create: Cria um nvo arquivo ou sobrescreve um arquivo existente.
+            using(var stream = new FileStream(caminho, FileMode.Create))
+            {   
+                //* CopyToAsync: Copia o conteúdo da foto que o usuário enviou (model.Foto) enviado para o arquivo.
+                await model.Foto.CopyToAsync(stream);
+            }
+
+            //* Define o caminho da foto no banco de dados
+            usuario.CaminhoFoto = "/imgs/usuarios/" + nomeArquivo;
+        }
+
+        //* Adiciona o usuario ao contexto
+        _context.Usuario.Add(usuario);
+
+        //* Cria o registro especifico do aluno
+        if(model.TipoUsuario == "Aluno")
+        {
+            Aluno aluno = new Aluno
+            {
+                IdAlunoNavigation = usuario,
+                Matricula = model.Matricula!,
+                Celular = model.Celular,
+                DataNascimento = model.DataNascimento!.Value,
+                IdCurso = model.IdCurso!.Value,                    
+                EmailVerificado = false
+            };
+
+            _context.Aluno.Add(aluno);
+        }
+
+        if(model.TipoUsuario == "Administrador")
+        {
+            Administrador administrador = new Administrador
+            {
+                IdAdministradorNavigation = usuario,
+                NIF = model.NIF!,
+                NivelAcesso = 1
+            };
+                
+            _context.Administrador.Add(administrador);
+        }
+
+        // Salva o usuário e seu respectivo perfil (ADM ou Aluno)
+        await _context.SaveChangesAsync();
+
+        // Armazena uma mensagem temporária de sucesso
+        // Podemos estilizar depois
+        TempData["Sucesso"] = "Usuário cadastrado com sucesso";
+
+        return RedirectToAction("Index");
     }
 }

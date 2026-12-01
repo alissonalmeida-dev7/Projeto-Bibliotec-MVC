@@ -11,6 +11,7 @@
 
 <partial name="_MenuLateral" />
 
+
 <main class="conteudo-listagem">
 
     <section class="cabecalho-pagina">
@@ -18,9 +19,11 @@
         <p>Preencha as informações para cadastrar um novo usuário</p>
     </section>
 
-    <section class="card-listagem">
 
-        <form class="formulario-usuario">
+    <section class="card-listagem">
+        
+        @* enctype="multipart/form-data": permite o envio de arquivos junto aos demais dados do formulário. *@
+        <form asp-controller="Usuario" asp-action="Cadastrar" method="post" enctype="multipart/form-data" class="formulario-usuario">
 
             <!-- FOTO -->
             <div class="area-foto">
@@ -33,96 +36,131 @@
 
                 </label>
 
-                <input type="file" id="foto" accept=".jpg,.jpeg,.png,.webp">
+                 @* type="file": permite selecionar um arquivo do dispositivo.
+                 accept: indica quais extensões de arquivos devem ser aceitas pelo seletor de arquivos. *@
+                <input asp-for="Foto" type="file" id="foto" accept=".jpg,.jpeg,.png,.webp">
+
+                <span asp-validation-for="Foto" class="mensagem-erro"></span>
 
             </div>
+
+            @if (TempData["Sucesso"] != null)
+            {
+                <div class="mensagem-sucesso">
+                    <p>@TempData["Sucesso"]</p>
+                </div>
+            }
 
             <!-- NOME -->
             <div class="campo-formulario campo-nome">
 
                 <label for="Nome">Nome completo</label>
-                <input type="text" id="Nome" placeholder="Ex.: João da Silva">
+                <input asp-for="Nome" placeholder="Ex.: João da Silva">
+                <span asp-validation-for="Nome" class="mensagem-erro"></span>
 
             </div>
 
             <!-- E-MAIL -->
             <div class="campo-formulario">
 
-                <label for="Email">E-mail</label>
-                <input type="email" id="Email" placeholder="Ex.: joao.silva@email.com">
+                <label asp-for="Email">E-mail</label>
+                <input asp-for="Email" type="email" placeholder="Ex.: joao.silva@email.com">
+                <span asp-validation-for="Email" class="mensagem-erro"></span>
 
             </div>
 
             <!-- SENHA -->
             <div class="campo-formulario">
 
-                <label for="Senha">Senha</label>
-                <input type="password" id="Senha" placeholder="Informe a senha">
+                <label asp-for="Senha">Senha</label>
+                <input asp-for="Senha" type="password" placeholder="Informe a senha">
+                <span asp-validation-for="Senha" class="mensagem-erro"></span>
 
             </div>
 
             <!-- TIPO DE USUÁRIO -->
             <div class="campo-formulario">
 
-                <label for="tipo-usuario">Tipo de usuário</label>
+                <label asp-for="TipoUsuario">Tipo de usuário</label>
 
-                <select id="tipo-usuario">
+                <select asp-for="TipoUsuario" id="tipo-usuario">
                     <option value="">Selecione o tipo de usuário</option>
                     <option value="Aluno">Aluno</option>
                     <option value="Administrador">Administrador</option>
                 </select>
+
+                <span asp-validation-for="TipoUsuario" class="mensagem-erro"></span>
 
             </div>
 
             <!-- CELULAR -->
             <div class="campo-formulario campo-aluno">
 
-                <label for="Celular">Celular</label>
-                <input type="tel" id="Celular" placeholder="Ex.: (11) 99999-9999">
+                <label asp-for="Celular">Celular</label>
+                <input asp-for="Celular" type="tel" placeholder="Ex.: (11) 99999-9999">
+                <span asp-validation-for="Celular" class="mensagem-erro"></span>
 
             </div>
 
             <!-- DATA DE NASCIMENTO -->
             <div class="campo-formulario campo-aluno">
 
-                <label for="DataNascimento">Data de nascimento</label>
-                <input type="date" id="DataNascimento">
+                <label asp-for="DataNascimento">Data de nascimento</label>
+                <input asp-for="DataNascimento" type="date">
+                <span asp-validation-for="DataNascimento" class="mensagem-erro"></span>
 
             </div>
 
             <!-- MATRÍCULA -->
             <div class="campo-formulario campo-aluno">
 
-                <label for="Matricula">Matrícula</label>
-                <input type="text" id="Matricula" placeholder="Informe a matrícula">
+                <label asp-for="Matricula">Matrícula</label>
+                <input asp-for="Matricula" placeholder="Informe a matrícula">
+                <span asp-validation-for="Matricula" class="mensagem-erro"></span>
 
             </div>
 
             <!-- CURSO -->
             <div class="campo-formulario campo-aluno">
 
-                <label for="IdCurso">Curso</label>
+                <label asp-for="IdCurso">Curso</label>
 
-                <select id="IdCurso">
+                <select asp-for="IdCurso">
+
                     <option value="">Selecione um curso</option>
+
+                    @foreach (Curso curso in ViewBag.Cursos)
+                    {
+                        <option value="@curso.IdCurso">@curso.Nome</option>
+                    }
+
                 </select>
+
+                <span asp-validation-for="IdCurso" class="mensagem-erro"></span>
 
             </div>
 
             <!-- NIF -->
             <div class="campo-formulario campo-administrador">
 
-                <label for="NIF">NIF</label>
-                <input type="text" id="NIF" placeholder="Informe o NIF">
+                <label asp-for="NIF">NIF</label>
+                <input asp-for="NIF" placeholder="Informe o NIF">
+                <span asp-validation-for="NIF" class="mensagem-erro"></span>
 
             </div>
+
+            <div asp-validation-summary="ModelOnly" class="mensagem-erro resumo-validacao"></div>
+            
 
             <!-- BOTÃO -->
             <div class="area-botao">
-                <button type="button" class="botao-cadastrar">Cadastrar</button>
+                <button type="submit" class="botao-cadastrar">Cadastrar</button>
             </div>
+            
 
         </form>
+
+        
 
     </section>
 
@@ -131,4 +169,4 @@
 @section Scripts {
     <script src="~/js/cadastro-usuario.js"></script>
     <script src="~/js/exibicao-foto-usuario.js"></script>
-}
+}   
