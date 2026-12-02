@@ -1,0 +1,104 @@
+<form asp-controller="Usuario" asp-action="Index" method="get" class="area-busca">
+
+    <div class="campo-busca">
+
+        <i class="fa-solid fa-magnifying-glass"></i>
+
+        <input type="text" id="busca" name="busca" value="@ViewBag.Busca" placeholder="Buscar usuário por nome, e-mail ou curso...">
+
+    </div>
+
+    <div class="area-filtro">
+
+        <button type="button" class="botao-filtro" id="abrir-filtros">
+            <i class="fa-solid fa-sliders"></i>
+            Filtros
+        </button>
+
+        <div class="caixa-filtros" id="caixa-filtros">
+
+            <div class="cabecalho-filtros">
+
+                <h3>Filtros</h3>
+
+                <button type="button" id="fechar-filtros">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+
+            </div>
+
+            <!-- CURSO -->
+            <div class="campo-filtro">
+
+                <label for="curso">Curso</label>
+
+                <select id="curso" name="idCurso">
+
+                    <option value="">Todos os cursos</option>
+
+                    @foreach (Curso curso in ViewBag.Cursos)
+                    {
+                        <option value="@curso.IdCurso" selected="@(ViewBag.IdCurso == curso.IdCurso)">
+                            @curso.Nome
+                        </option>
+                    }
+
+                </select>
+
+            </div>
+
+            <!-- TIPO -->
+            <div class="campo-filtro">
+
+                <label for="tipo-usuario">Tipo de usuário</label>
+
+                <select id="tipo-usuario" name="tipoUsuario">
+
+                    <option value="">Todos</option>
+
+                    <option value="Aluno" selected="@(ViewBag.TipoUsuario == "Aluno")">
+                        Aluno
+                    </option>
+
+                    <option value="Administrador" selected="@(ViewBag.TipoUsuario == "Administrador")">
+                        Administrador
+                    </option>
+
+                </select>
+
+            </div>
+
+            <!-- STATUS -->
+            <div class="campo-filtro">
+
+                <label for="status">Status</label>
+
+                <select id="status" name="excluido">
+
+                    <option value="">Todos</option>
+
+                    <option value="false" selected="@(ViewBag.Excluido == false)">
+                        Ativo
+                    </option>
+
+                    <option value="true" selected="@(ViewBag.Excluido == true)">
+                        Inativo
+                    </option>
+
+                </select>
+
+            </div>
+
+            <div class="acoes-filtros">
+
+                <a asp-controller="Usuario" asp-action="Index" class="botao-limpar">Limpar</a>
+
+                <button type="submit" class="botao-aplicar">Aplicar</button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</form>
