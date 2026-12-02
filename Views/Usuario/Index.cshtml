@@ -51,7 +51,7 @@
         <!-- LISTAGEM -->
         <div class="lista-usuarios">
 
-            @foreach(Usuario usuario in Model)
+            @foreach (Usuario usuario in Model)
             {
                 var tipo = usuario.Administrador != null
                     ? "Administrador"
@@ -61,28 +61,41 @@
 
                 var curso = usuario.Aluno?.IdCursoNavigation?.Nome ?? "Sem curso";
 
-                @* Obtem as iniciais dos dois primeiros nomes do usuario em letras maiusculas
+
+
+                @*COLOCANDO INICIAIS COMO FOTO DE PERFIl
+                Obtem as iniciais dos dois primeiros nomes do usuarios em letras maiusculas
                     Concat: junta as letras
                     Split(' '): divide o nome em partes, utilizando o espaço como separador
                     StringSplitOptions.RemoveEmptyEntries: ignora elementos vazios gerados por espaços consecutivos
-                    Take(2): seleciona os dois primeiros nomes 
-                    Select(m => n[0]: obtem a primeira letra de cada nome)
-                 *@
+                    Take(2): seleciona os dois primeiros nomes
+                    Select(n => n[0]): obtem a primeira letra de cada nome *@
+
                 var iniciais = string.Concat(
-                    usuario.Nome.Split(' ', StringSplitOptions.
-                    RemoveEmptyEntries)
+                    usuario.Nome.Split(' ', StringSplitOptions.RemoveEmptyEntries)
                     .Take(2)
-                    .Select(n => n [0])
+                    .Select(n => n[0])
                 ).ToUpper();
-                
+
+
+
                 <article class="usuario">
 
                     <!-- NOME E FOTO -->
                     <div class="identificacao-usuario">
 
-                        <div class="iniciais-usuario">@iniciais</div>
+                        @if (!string.IsNullOrWhiteSpace(usuario.CaminhoFoto))
+                        {
+                            <img class="foto-usuario" src="@Url.Content(usuario.CaminhoFoto)" alt="Foto do usuário" />
+                        }
+                        else
+                        {
+                            <div class="iniciais-usuario">
+                                @iniciais
+                            </div>
+                        }
 
-                        <p>@usuario</p>
+                        <p>@usuario.Nome</p>
 
                     </div>
 
@@ -98,22 +111,30 @@
                     <!-- STATUS -->
                     <div class="area-status">
 
-                        <span class="status-usuario ativo">Ativo</span>
+                        @if (usuario.Excluido == true)
+                        {
+                            <span class="status-usuario inativo">Inativo</span>
+                        }
+                        else
+                        {
+                            <span class="status-usuario ativo">Ativo</span>
+                        }
 
                     </div>
 
                     <!-- AÇÕES -->
                     <div class="acoes-usuario">
 
-                        <a asp-controller="Usuario" asp-action="Editar" class="botao-acao botao-editar">
+                        <a asp-controller="Usuario" asp-action="Editar" class="botao-acao botao-editar"
+                           asp-route-id="@usuario.IdUsuario">
                             <i class="fa-solid fa-pen-to-square"></i>
                         </a>
 
-                        <form asp-controller="Usuario" asp-action="Excluir" method="post">
+                        <form asp-controller="Usuario" asp-action="Excluir" asp-route-id="@usuario.IdUsuario" method="post">
 
-                            <input type="hidden" name="id" value="">
+                            @* <input type="hidden" name="id" value="@usuario.IdUsuario"> *@
 
-                            <button type="submit" class="botao-acao botao-excluir">
+                            <button type="submit" class="botao-acao botao-excluir" disabled="@(usuario.Excluido == true)" onclick="return confirm('Deseja realmente excluir este usuário?')">
                                 <i class="fa-solid fa-trash"></i>
                             </button>
 
@@ -122,7 +143,7 @@
                     </div>
 
                 </article>
-
+            
             }
 
 
