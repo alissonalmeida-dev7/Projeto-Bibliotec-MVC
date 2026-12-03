@@ -1,4 +1,5 @@
 
+using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -301,5 +302,238 @@ public class UsuarioController : Controller
 
         // Retorna a visualização da index(listagem de usuários), com os usuários encontrados (com filtro ou não).
         return View(usuarios); 
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> Excluir(int id)
+    {
+        // 
+        var idUsuarioLogado = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+        if(idUsuarioLogado == id.ToString())
+        {
+            TempData["Erro"] = "Você não pode excluir sua própia conta";
+            return RedirectToAction("Index");
+        }
+
+        // Busca o usuário pelo ID
+        var usuario = await _context.Usuario.FirstOrDefaultAsync(u => u.IdUsuario == id);
+
+        // Verifica se o usuário existe
+        if(usuario == null)
+        {
+            return NotFound();
+        }
+        
+        // Realiza a exclusão lógica do usuário
+        usuario.Excluido = true;
+
+        // Salva a alteração no banco de dados
+        await _context.SaveChangesAsync();
+
+        // Define mensagem de sucesso
+        TempData["Sucesso"] = "Usuário excluido com sucesso";
+
+        // Redireciona para a listagem de usuários (atualizada)
+        return RedirectToAction("Index");
+    }
+
+    // Carrega o formulario de edicção do usuário
+    [HttpGet]
+    public async Task<IActionResult> Editar(int id)
+    {
+        var usuario = await _context.Usuario
+            .Include(u => u.Aluno)
+            .Include(u => u.Administrador)
+            .FirstOrDefaultAsync(u => u.IdUsuario == id);
+        
+        if(usuario == null)
+        {
+            return NotFound();
+        }
+
+        // Carrega os cursos disponiveis
+        await CarregarCursos();
+
+        var model = new EditarUsuarioViewModel
+        {
+            IdUsuario = usuario.IdUsuario,
+            Nome = usuario.Nome,
+            Email = usuario.Email,
+            CaminhoFoto = usuario.CaminhoFoto,
+
+            TipoUsuario = usuario.Administrador != null
+                ? "Administrador"
+                : "Aluno",
+
+            Celular = usuario.Aluno?.Celular,
+            DataNascimento = usuario.Aluno?.DataNascimento,
+            Matricula = usuario.Aluno?.Matricula,
+            IdCurso = usuario.Aluno?.IdCurso,
+            NIF = usuario.Administrador?.NIF
+        };
+
+        return View(model);
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> Editar(EditarUsuarioViewModel model)
+    {
+        var usuario = await _context.Usuario
+            .Include(u => u.Aluno)
+            .Include(u => u.Administrador)
+            .FirstOrDefaultAsync(u => u.IdUsuario == model.IdUsuario);
+        
+        if(usuario == null)
+        {
+            return NotFound();
+        }
+
+        model.TipoUsuario = usuario.Administrador != null
+            ? "Administrador"
+            : "Aluno";
+
+        // Mantém o caminho da foto atual
+        model.CaminhoFoto = usuario.CaminhoFoto;
+
+        // VErifica se o e-mail pertence a outro usuario
+        bool emailExiste = await _context.Usuario
+            .AnyAsync(u => 
+                u.Email == model.Email &&
+                u.IdUsuario != model.IdUsuario
+            );
+
+        if(emailExiste)
+        {
+            ModelState.AddModelError("Email", "Este e-mail já está cadastrado");
+        }
+
+        if(usuario.Aluno != null)
+        {
+            if(string.IsNullOrWhiteSpace(model.Matricula))
+            {
+                ModelState.AddModelError("Matricula", "Informe a matricula");
+            }
+
+            else
+            {
+                bool matriculaExiste = await _context.Aluno
+                    .AnyAsync(a =>
+                        a.Matricula == model.Matricula &&
+                        a.IdAluno != model.IdUsuario
+                    );
+
+                if(matriculaExiste)
+                {
+                    ModelState.AddModelError("Matricula", "Esta matricula já está cadastrada.");
+                }
+            }
+
+            if(!model.DataNascimento.HasValue)
+            {
+                ModelState.AddModelError("DataNascimento", "Data de nascimento inválida.");
+            }
+            
+            else if(model.DataNascimento.Value >= DateOnly.FromDateTime(DateTime.Now))
+            {
+                ModelState.AddModelError("DataNascimento", "Data de nascimento inválida.");
+            }
+
+            bool cursoExiste = await _context.Curso.AnyAsync(c => c.IdCurso == model.IdCurso);
+
+            if(!cursoExiste)
+            {
+                ModelState.AddModelError("IdCurso", "Selecione um curso válido.");
+            }
+        }
+
+        if(usuario.Administrador != null)
+        {
+            if(string.IsNullOrWhiteSpace(model.NIF))
+            {
+                ModelState.AddModelError("NIF", "Informe o NIF.");
+            }
+
+            else
+            {
+                bool nifExiste = await _context.Administrador
+                    .AnyAsync(a =>
+                        a.NIF == model.NIF &&
+                        a.IdAdministrador != model.IdUsuario 
+                    );
+
+                if(nifExiste)
+                {
+                    ModelState.AddModelError("NIF", "Este NIF já está cadastrado.");
+                }
+            }
+        }
+
+        if(model.Foto != null)
+        {
+            var extensao = Path.GetExtension(model.Foto.FileName).ToLower();
+
+            string[] extensoesPermitidas = {".jpg", ".jpeg", ".png", ".webp"};  
+
+            if(!extensoesPermitidas.Contains(extensao))
+            {
+                ModelState.AddModelError("Foto", "Formato de imagem inválido.");
+            }
+        }
+
+        if(!ModelState.IsValid)
+        {
+            await CarregarCursos();
+            return View(model);
+        }
+
+        // Atualiza os dados do usuario
+        usuario.Nome = model.Nome;
+        usuario.Email = model.Email;
+
+        if(!string.IsNullOrWhiteSpace(model.Senha))
+        {
+            usuario.Senha = _passwordHasher.HashPassword(usuario, model.Senha);
+        }
+
+        if(usuario.Aluno != null)
+        {
+            usuario.Aluno.Celular = model.Celular;
+            usuario.Aluno.DataNascimento = model.DataNascimento!.Value;
+            usuario.Aluno.Matricula = model.Matricula!;
+            usuario.Aluno.IdCurso = model.IdCurso!.Value;
+        }
+
+        if(usuario.Administrador != null)
+        {
+            usuario.Administrador.NIF = model.NIF!;
+        }
+
+        if(model.Foto != null)
+        {
+            var pasta = Path.Combine(_environment.WebRootPath, "imgs", "usuarios");
+
+            Directory.CreateDirectory(pasta);
+
+            var extensao = Path.GetExtension(model.Foto.FileName).ToLower();
+
+            var nomeArquivo = Guid.NewGuid().ToString() + extensao;
+
+            var caminho = Path.Combine(pasta, nomeArquivo);
+
+            using(var stream = new FileStream(caminho, FileMode.Create))
+            {   
+                await model.Foto.CopyToAsync(stream);
+            }
+
+            usuario.CaminhoFoto = "/imgs/usuarios/" + nomeArquivo;
+        }
+
+        // Salva alterações no banco de dados
+        await _context.SaveChangesAsync();
+
+        TempData["Sucesso"] = "Usuário atualizado com sucesso";
+
+        return RedirectToAction("Index");
     }
 }

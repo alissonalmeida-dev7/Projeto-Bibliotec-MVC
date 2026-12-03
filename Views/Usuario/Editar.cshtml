@@ -1,0 +1,176 @@
+@model EditarUsuarioViewModel
+
+@{
+    ViewData["Title"] = "Editar Usuário";
+    ViewData["BodyClass"] = "pagina-listagem";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/formulario-usuario.css">
+}
+
+<partial name="_MenuLateral" />
+
+<main class="conteudo-listagem">
+
+    <section class="cabecalho-pagina">
+        <h1>Editar usuário</h1>
+        <p>Atualize as informações do usuário cadastrado</p>
+    </section>
+
+    <section class="card-listagem">
+
+        <form asp-controller="Usuario" asp-action="Editar" method="post" enctype="multipart/form-data" class="formulario-usuario">
+
+            <input asp-for="IdUsuario" type="hidden">
+
+            <!-- FOTO -->
+            <div class="area-foto">
+
+                <label for="foto" class="campo-foto" id="campo-foto">
+
+                    @if (!string.IsNullOrEmpty(Model.CaminhoFoto))
+                    {
+                        <img src="@Url.Content(Model.CaminhoFoto)" class="foto-atual" alt="Foto do usuário">
+                    }
+                    else
+                    {
+                        <i class="fa-solid fa-pencil"></i>
+                        <p>Adicionar foto</p>
+                        <span>Clique para selecionar uma imagem</span>
+                    }
+
+                </label>
+
+                <input asp-for="Foto" type="file" id="foto" accept=".jpg,.jpeg,.png,.webp">
+
+                <span asp-validation-for="Foto" class="mensagem-erro"></span>
+
+            </div>
+
+            <!-- NOME -->
+            <div class="campo-formulario campo-nome">
+
+                <label asp-for="Nome">Nome completo</label>
+                <input asp-for="Nome" type="text">
+
+                <span asp-validation-for="Nome" class="mensagem-erro"></span>
+
+            </div>
+
+            <!-- E-MAIL -->
+            <div class="campo-formulario">
+
+                <label asp-for="Email">E-mail</label>
+                <input asp-for="Email" type="email">
+
+                <span asp-validation-for="Email" class="mensagem-erro"></span>
+
+            </div>
+
+            <!-- SENHA -->
+            <div class="campo-formulario">
+
+                <label asp-for="Senha">Nova senha</label>
+                <input asp-for="Senha" type="password" placeholder="Informe uma nova senha">
+
+                <p class="texto-orientacao">Deixe em branco para manter a senha atual.</p>
+
+                <span asp-validation-for="Senha" class="mensagem-erro"></span>
+
+            </div>
+
+            <!-- TIPO DE USUÁRIO -->
+            <div class="campo-formulario campo-tipo-usuario">
+
+                <label asp-for="TipoUsuario">Tipo de usuário</label>
+                <input asp-for="TipoUsuario" type="text" readonly>
+
+            </div>
+
+            @if (Model.TipoUsuario == "Aluno")
+            {
+                <!-- CELULAR -->
+                <div class="campo-formulario">
+
+                    <label asp-for="Celular">Celular</label>
+                    <input asp-for="Celular" type="tel">
+
+                    <span asp-validation-for="Celular" class="mensagem-erro"></span>
+
+                </div>
+
+                <!-- DATA DE NASCIMENTO -->
+                <div class="campo-formulario">
+
+                    <label asp-for="DataNascimento">Data de nascimento</label>
+                    <input asp-for="DataNascimento" type="date">
+
+                    <span asp-validation-for="DataNascimento" class="mensagem-erro"></span>
+
+                </div>
+
+                <!-- MATRÍCULA -->
+                <div class="campo-formulario">
+
+                    <label asp-for="Matricula">Matrícula</label>
+                    <input asp-for="Matricula" type="text">
+
+                    <span asp-validation-for="Matricula" class="mensagem-erro"></span>
+
+                </div>
+
+                <!-- CURSO -->
+                <div class="campo-formulario">
+
+                    <label asp-for="IdCurso">Curso</label>
+
+                    <select asp-for="IdCurso">
+
+                        <option value="">Selecione um curso</option>
+
+                        @foreach (Curso curso in ViewBag.Cursos)
+                        {
+                            <option value="@curso.IdCurso">@curso.Nome</option>
+                        }
+
+                    </select>
+
+                    <span asp-validation-for="IdCurso" class="mensagem-erro"></span>
+
+                </div>
+            }
+
+            @if (Model.TipoUsuario == "Administrador")
+            {
+                <!-- NIF -->
+                <div class="campo-formulario">
+
+                    <label asp-for="NIF">NIF</label>
+                    <input asp-for="NIF" type="text">
+
+                    <span asp-validation-for="NIF" class="mensagem-erro"></span>
+
+                </div>
+            }
+
+            <div asp-validation-summary="ModelOnly" class="mensagem-erro resumo-validacao"></div>
+
+            <!-- BOTÕES -->
+            <div class="area-botao">
+
+                <a asp-controller="Usuario" asp-action="Index" class="botao-cancelar">Cancelar</a>
+
+                <button type="submit" class="botao-cadastrar">Salvar alterações</button>
+
+            </div>
+
+        </form>
+
+    </section>
+
+</main>
+
+@section Scripts {
+    <script src="~/js/exibicao-foto-usuario.js"></script>
+}
